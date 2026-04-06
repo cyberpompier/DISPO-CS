@@ -322,10 +322,143 @@ p {
   background-color: var(--border-color);
   transition: all 0.2s;
   cursor: pointer;
+  position: relative;
 }
 .calendar-day.dispo { background-color: var(--success-green-dark); color: white; }
 .calendar-day.indispo { background-color: var(--primary-red); color: white; }
 .calendar-day.empty { background-color: transparent; }
+
+/* Nouveau Design : Date à part et Icone Centrale */
+.calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 10px;
+  background-color: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  position: relative;
+  transition: all 0.2s cubic-bezier(1, 0, 0, 1);
+  overflow: hidden;
+}
+
+.day-number {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  z-index: 1;
+}
+
+.shift-icon-center {
+  font-size: 1.1rem;
+  margin-top: 4px;
+}
+
+/* Couleurs de fond simplifiées */
+.calendar-day.dispo { 
+  background-color: rgba(74, 222, 128, 0.08); 
+  border-color: rgba(74, 222, 128, 0.2);
+}
+
+.calendar-day.dispo .day-number {
+  color: var(--success-green);
+}
+
+.calendar-day.indispo { 
+  background-color: rgba(230, 57, 70, 0.08); 
+  border-color: rgba(230, 57, 70, 0.2);
+}
+
+.calendar-day.indispo .day-number {
+  color: var(--primary-red);
+}
+
+/* Sélection */
+.calendar-day.selected {
+  border-color: white;
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  z-index: 5;
+}
+
+/* Planning Enhanced Styles */
+.shift-selector {
+  display: flex;
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  padding: 6px;
+  margin-bottom: 24px;
+  gap: 6px;
+  border: 1px solid var(--border-color);
+}
+
+.shift-btn {
+  flex: 1;
+  padding: 10px 4px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.shift-btn.active {
+  background-color: var(--panel-bg);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.availability-badge {
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-dispo {
+  background: linear-gradient(135deg, var(--success-green), var(--success-green-dark));
+  color: #052e16;
+}
+
+.badge-indispo {
+  background: linear-gradient(135deg, var(--primary-red), #b91c1c);
+  color: white;
+}
+
+.calendar-day.selected {
+  box-shadow: inset 0 0 0 2px white;
+  transform: scale(1.05);
+  z-index: 2;
+}
+
+.calendar-day.has-shift::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: rgba(255,255,255,0.6);
+}
 
 /* Alert Box */
 .alert-box {
