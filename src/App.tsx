@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Flame, CalendarDays, Bell, User, AlertTriangle, ChevronLeft, ChevronRight, Shield, Plus, Trash2 } from 'lucide-react';
+import { Flame, CalendarDays, Bell, User, AlertTriangle, ChevronLeft, ChevronRight, Shield, Plus, Trash2, Sun, Moon } from 'lucide-react';
 import { MOCK_CASERNES, MOCK_COLLEAGUES, ALL_SPECIALTIES, GRADES_SP, getRoleFromGrade } from './mockData';
 import './index.css';
 
@@ -7,6 +7,7 @@ const colleagues = MOCK_COLLEAGUES;
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('statut');
+  const [selectedShift, setSelectedShift] = useState<'Jour' | 'Nuit'>('Jour'); // New state for alerts
   const [profile, setProfile] = useState({
     prenom: 'Sébastien',
     nom: 'D.',
@@ -54,10 +55,12 @@ export default function App() {
     return ((id * 3 + day * 7) % 10) > 3;
   };
 
-  // Real-time dispo: uses actual .dispo for today, pseudo-random for other days
-  const getColleagueDispo = (colleague: { id: number; dispo: boolean }, day: number): boolean => {
-    if (day === currentDay) return colleague.dispo; // Real state for today
-    return getPseudoRandomDispo(colleague.id, day);  // Simulated for future days
+  const getColleagueShift = (colleague: { id: number; shiftType: string }, day: number): string => {
+    if (day === currentDay) return colleague.shiftType; 
+    const isDispo = getPseudoRandomDispo(colleague.id, day);
+    if (!isDispo) return 'Aucun';
+    const shifts: ('Jour' | 'Nuit' | '24H')[] = ['Jour', 'Nuit', '24H'];
+    return shifts[(colleague.id + day) % 3];
   };
 
   // States for planning
@@ -156,7 +159,10 @@ export default function App() {
               </div>
             )}
 
-            {colleagues.filter(c => getColleagueDispo(c, selectedDate)).map(c => (
+            {colleagues.filter(c => {
+              const shift = getColleagueShift(c, selectedDate);
+              return shift === '24H' || shift === todayData?.type || (todayData?.type === 'Aucun' && shift !== 'Aucun');
+            }).map(c => (
               <div key={c.id} className="list-item">
                 <img src={c.avatar} alt={c.name} className="avatar" />
                 <div className="user-info">
@@ -169,7 +175,7 @@ export default function App() {
               </div>
             ))}
 
-            {!isDispo && colleagues.filter(c => getColleagueDispo(c, selectedDate)).length === 0 && (
+            {!isDispo && colleagues.filter(c => getColleagueShift(c, selectedDate) !== 'Aucun').length === 0 && (
               <p style={{ fontSize: '0.9rem', fontStyle: 'italic', textAlign: 'center', margin: '10px 0', color: 'var(--text-muted)' }}>
                 Personne n'est de garde.
               </p>
@@ -287,23 +293,28 @@ export default function App() {
   };
 
   const renderAlertes = () => {
-    // Analyse des effectifs virtuels pour la date sélectionnée (`selectedDate`)
     const currentCaserne = casernes.find(c => c.nom === profile.affectation) || casernes[0];
     const { effectifs: baseReq } = currentCaserne;
 
-    let availableResponsables = colleagues.filter(c => getColleagueDispo(c, selectedDate) && isResponsable(c.grade)).length;
-    let availableChefs = colleagues.filter(c => getColleagueDispo(c, selectedDate) && isChef(c.grade)).length;
-    let availableEquipiers = colleagues.filter(c => getColleagueDispo(c, selectedDate) && isEquipier(c.grade)).length;
+    // Filter colleagues by shift
+    const colleaguesInShift = colleagues.filter(c => {
+      const shift = getColleagueShift(c, selectedDate);
+      return shift === '24H' || shift === selectedShift;
+    });
+
+    let availableResponsables = colleaguesInShift.filter(c => isResponsable(c.grade)).length;
+    let availableChefs = colleaguesInShift.filter(c => isChef(c.grade)).length;
+    let availableEquipiers = colleaguesInShift.filter(c => isEquipier(c.grade)).length;
 
     // Local user real-time state for the selected date
     const localUserTodayData = planningData.find(d => d.day === selectedDate);
-    const isLocalUserDispo = localUserTodayData ? localUserTodayData.dispo : false;
+    const isLocalUserDispo = localUserTodayData ? (localUserTodayData.dispo && (localUserTodayData.type === '24H' || localUserTodayData.type === selectedShift)) : false;
 
-    // COD1/COD2: check from my specialties (real-time — synced to Firebase in production)
+    // COD1/COD2: check from my specialties
     const myHasCOD1 = specialties.includes('COD1');
     const myHasCOD2 = specialties.includes('COD2');
-    let availableVL = myHasCOD1 && isLocalUserDispo ? 1 : 0;
-    let availablePL = myHasCOD2 && isLocalUserDispo ? 1 : 0;
+    let availableVL = (myHasCOD1 && isLocalUserDispo ? 1 : 0) + colleaguesInShift.filter(c => c.role.includes('COD1')).length;
+    let availablePL = (myHasCOD2 && isLocalUserDispo ? 1 : 0) + colleaguesInShift.filter(c => c.role.includes('COD2')).length;
 
     if (isLocalUserDispo) {
       const myRole = getRoleFromGrade(profile.grade);
@@ -322,7 +333,23 @@ export default function App() {
       <div className="screen-container">
         <h2 style={{ borderBottom: '2px solid var(--primary-red)', paddingBottom: '8px', marginBottom: '16px' }}>Alertes Opérationnelles</h2>
 
-        {/* Date Selector added for Real-Time Checks */}
+        {/* Shift Selector */}
+        <div className="flex-row gap-2 mb-4 bg-black/20 p-1 rounded-xl">
+          <button 
+            className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg font-bold transition-all ${selectedShift === 'Jour' ? 'bg-white/10 text-white shadow-lg' : 'text-gray-500'}`}
+            onClick={() => setSelectedShift('Jour')}
+          >
+            <Sun size={18} /> Jour
+          </button>
+          <button 
+            className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg font-bold transition-all ${selectedShift === 'Nuit' ? 'bg-white/10 text-white shadow-lg' : 'text-gray-500'}`}
+            onClick={() => setSelectedShift('Nuit')}
+          >
+            <Moon size={18} /> Nuit
+          </button>
+        </div>
+
+        {/* Date Selector */}
         <div className="date-header flex-row items-center justify-between" style={{ background: 'rgba(255,255,255,0.05)', padding: '12px', borderRadius: '12px', marginBottom: '24px' }}>
           <button
             className="btn"
@@ -350,6 +377,10 @@ export default function App() {
 
         {/* AUTOMATIC STAFFING ALERTS */}
         <div className="card mb-6">
+          <div className="flex-row justify-between mb-4 border-b border-white/5 pb-2">
+            <span style={{fontWeight: 700, color: 'var(--text-muted)'}}>EFFECTIFS REQUIS ({selectedShift})</span>
+          </div>
+
           {baseReq.responsable > 0 && (
             <div className="flex-row justify-between mb-2">
               <span>Res. de garde <span style={{fontSize:'0.75rem', color:'var(--text-muted)'}}>(Adjudant +)</span></span>
