@@ -7,6 +7,7 @@ export interface Colleague {
   role: string;
   grade: string;
   dispo: boolean;
+  shiftType: 'Jour' | 'Nuit' | '24H' | 'Aucun'; // Added for more granular simulation
   avatar: string;
   affectation: string;
 }
@@ -64,11 +65,11 @@ export const getRoleFromGrade = (gradeLabel: string): GradeInfo['role'] =>
   getGradeInfo(gradeLabel)?.role ?? 'equipier';
 
 export const MOCK_COLLEAGUES: Colleague[] = [
-  { id: 1, name: 'Jean M.',   role: 'Sergent',        grade: 'Sergent',        dispo: true,  avatar: 'https://i.pravatar.cc/150?u=jean',   affectation: 'CIS Principal' },
-  { id: 2, name: 'Sophie R.', role: 'Caporal',         grade: 'Caporal',        dispo: true,  avatar: 'https://i.pravatar.cc/150?u=sophie', affectation: 'CIS Principal' },
-  { id: 3, name: 'Lucas T.',  role: 'Sapeur 1ère classe', grade: 'Sapeur 1ère classe', dispo: false, avatar: 'https://i.pravatar.cc/150?u=lucas',  affectation: 'CIS Nord' },
-  { id: 4, name: 'David L.',  role: 'Sapeur 2ème classe', grade: 'Sapeur 2ème classe', dispo: false, avatar: 'https://i.pravatar.cc/150?u=david',  affectation: 'CIS Principal' },
-  { id: 5, name: 'Emma C.',   role: 'Caporal-Chef',    grade: 'Caporal-Chef',   dispo: true,  avatar: 'https://i.pravatar.cc/150?u=emma',   affectation: 'CIS Sud' },
+  { id: 1, name: 'Jean M.',   role: 'Sergent',        grade: 'Sergent',        dispo: true,  shiftType: 'Jour', avatar: 'https://i.pravatar.cc/150?u=jean',   affectation: 'CIS Principal' },
+  { id: 2, name: 'Sophie R.', role: 'Caporal',         grade: 'Caporal',        dispo: true,  shiftType: 'Nuit', avatar: 'https://i.pravatar.cc/150?u=sophie', affectation: 'CIS Principal' },
+  { id: 3, name: 'Lucas T.',  role: 'Sapeur 1ère classe', grade: 'Sapeur 1ère classe', dispo: false, shiftType: 'Aucun', avatar: 'https://i.pravatar.cc/150?u=lucas',  affectation: 'CIS Nord' },
+  { id: 4, name: 'David L.',  role: 'Sapeur 2ème classe', grade: 'Sapeur 2ème classe', dispo: true, shiftType: '24H', avatar: 'https://i.pravatar.cc/150?u=david',  affectation: 'CIS Principal' },
+  { id: 5, name: 'Emma C.',   role: 'Caporal-Chef',    grade: 'Caporal-Chef',   dispo: true,  shiftType: 'Jour', avatar: 'https://i.pravatar.cc/150?u=emma',   affectation: 'CIS Sud' },
 ];
 
 export const MOCK_CASERNES: Caserne[] = [
@@ -80,4 +81,3 @@ export const MOCK_CASERNES: Caserne[] = [
 export const ALL_SPECIALTIES = [
   'Incendie', 'Secours Routier', 'FDF', 'SAV', 'Plongeur', 'Grimp', 'COD1', 'COD2'
 ];
-
