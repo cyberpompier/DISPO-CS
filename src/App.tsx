@@ -65,6 +65,7 @@ export default function App() {
 
   // States for planning
   const [selectedDate, setSelectedDate] = useState(currentDay);
+  const [selectedShift, setSelectedShift] = useState<'jour' | 'nuit'>('jour');
   const [planningData, setPlanningData] = useState(() =>
     Array.from({ length: numDays }, (_, i) => {
       return {
@@ -359,11 +360,40 @@ export default function App() {
             <ChevronLeft size={20} color="white" />
           </button>
 
-          <div className="flex-col items-center">
+          <div className="flex-col items-center" style={{ gap: '8px' }}>
             <div style={{ fontSize: '1.2rem', fontWeight: 600, textTransform: 'capitalize' }}>
               {selectedDate === currentDay ? "Aujourd'hui" : new Date(currentYear, currentMonth, selectedDate).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' })}
             </div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Besoins de la garde</div>
+            <div className="flex-row" style={{ gap: '8px' }}>
+              <button
+                onClick={() => setSelectedShift('jour')}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '5px',
+                  padding: '4px 12px', borderRadius: '20px', border: 'none', cursor: 'pointer',
+                  fontSize: '0.8rem', fontWeight: 600,
+                  background: selectedShift === 'jour' ? 'var(--warning-yellow)' : 'rgba(255,255,255,0.1)',
+                  color: selectedShift === 'jour' ? '#000' : 'var(--text-muted)',
+                  transition: 'all 0.2s',
+                }}
+              >
+                <Sun size={14} />
+                Jour
+              </button>
+              <button
+                onClick={() => setSelectedShift('nuit')}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '5px',
+                  padding: '4px 12px', borderRadius: '20px', border: 'none', cursor: 'pointer',
+                  fontSize: '0.8rem', fontWeight: 600,
+                  background: selectedShift === 'nuit' ? '#4a5aba' : 'rgba(255,255,255,0.1)',
+                  color: selectedShift === 'nuit' ? '#fff' : 'var(--text-muted)',
+                  transition: 'all 0.2s',
+                }}
+              >
+                <Moon size={14} />
+                Nuit
+              </button>
+            </div>
           </div>
 
           <button
@@ -376,6 +406,14 @@ export default function App() {
         </div>
 
         {/* AUTOMATIC STAFFING ALERTS */}
+        <div className="flex-row items-center gap-2" style={{ marginBottom: '12px' }}>
+          {selectedShift === 'jour'
+            ? <Sun size={18} color="var(--warning-yellow)" />
+            : <Moon size={18} color="#7986cb" />}
+          <h3 style={{ fontSize: '1rem', margin: 0, color: selectedShift === 'jour' ? 'var(--warning-yellow)' : '#7986cb' }}>
+            Besoins — Garde de {selectedShift === 'jour' ? 'Jour' : 'Nuit'}
+          </h3>
+        </div>
         <div className="card mb-6">
           <div className="flex-row justify-between mb-4 border-b border-white/5 pb-2">
             <span style={{fontWeight: 700, color: 'var(--text-muted)'}}>EFFECTIFS REQUIS ({selectedShift})</span>
