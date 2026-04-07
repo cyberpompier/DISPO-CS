@@ -65,7 +65,6 @@ export default function App() {
 
   // States for planning
   const [selectedDate, setSelectedDate] = useState(currentDay);
-  const [selectedShift, setSelectedShift] = useState<'jour' | 'nuit'>('jour');
   const [planningData, setPlanningData] = useState(() =>
     Array.from({ length: numDays }, (_, i) => {
       return {
@@ -334,22 +333,6 @@ export default function App() {
       <div className="screen-container">
         <h2 style={{ borderBottom: '2px solid var(--primary-red)', paddingBottom: '8px', marginBottom: '16px' }}>Alertes Opérationnelles</h2>
 
-        {/* Shift Selector */}
-        <div className="flex-row gap-2 mb-4 bg-black/20 p-1 rounded-xl">
-          <button 
-            className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg font-bold transition-all ${selectedShift === 'Jour' ? 'bg-white/10 text-white shadow-lg' : 'text-gray-500'}`}
-            onClick={() => setSelectedShift('Jour')}
-          >
-            <Sun size={18} /> Jour
-          </button>
-          <button 
-            className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg font-bold transition-all ${selectedShift === 'Nuit' ? 'bg-white/10 text-white shadow-lg' : 'text-gray-500'}`}
-            onClick={() => setSelectedShift('Nuit')}
-          >
-            <Moon size={18} /> Nuit
-          </button>
-        </div>
-
         {/* Date Selector */}
         <div className="date-header flex-row items-center justify-between" style={{ background: 'rgba(255,255,255,0.05)', padding: '12px', borderRadius: '12px', marginBottom: '24px' }}>
           <button
@@ -366,13 +349,13 @@ export default function App() {
             </div>
             <div className="flex-row" style={{ gap: '8px' }}>
               <button
-                onClick={() => setSelectedShift('jour')}
+                onClick={() => setSelectedShift('Jour')}
                 style={{
                   display: 'flex', alignItems: 'center', gap: '5px',
                   padding: '4px 12px', borderRadius: '20px', border: 'none', cursor: 'pointer',
                   fontSize: '0.8rem', fontWeight: 600,
-                  background: selectedShift === 'jour' ? 'var(--warning-yellow)' : 'rgba(255,255,255,0.1)',
-                  color: selectedShift === 'jour' ? '#000' : 'var(--text-muted)',
+                  background: selectedShift === 'Jour' ? 'var(--warning-yellow)' : 'rgba(255,255,255,0.1)',
+                  color: selectedShift === 'Jour' ? '#000' : 'var(--text-muted)',
                   transition: 'all 0.2s',
                 }}
               >
@@ -380,13 +363,13 @@ export default function App() {
                 Jour
               </button>
               <button
-                onClick={() => setSelectedShift('nuit')}
+                onClick={() => setSelectedShift('Nuit')}
                 style={{
                   display: 'flex', alignItems: 'center', gap: '5px',
                   padding: '4px 12px', borderRadius: '20px', border: 'none', cursor: 'pointer',
                   fontSize: '0.8rem', fontWeight: 600,
-                  background: selectedShift === 'nuit' ? '#4a5aba' : 'rgba(255,255,255,0.1)',
-                  color: selectedShift === 'nuit' ? '#fff' : 'var(--text-muted)',
+                  background: selectedShift === 'Nuit' ? '#4a5aba' : 'rgba(255,255,255,0.1)',
+                  color: selectedShift === 'Nuit' ? '#fff' : 'var(--text-muted)',
                   transition: 'all 0.2s',
                 }}
               >
@@ -407,11 +390,11 @@ export default function App() {
 
         {/* AUTOMATIC STAFFING ALERTS */}
         <div className="flex-row items-center gap-2" style={{ marginBottom: '12px' }}>
-          {selectedShift === 'jour'
+          {selectedShift === 'Jour'
             ? <Sun size={18} color="var(--warning-yellow)" />
             : <Moon size={18} color="#7986cb" />}
-          <h3 style={{ fontSize: '1rem', margin: 0, color: selectedShift === 'jour' ? 'var(--warning-yellow)' : '#7986cb' }}>
-            Besoins — Garde de {selectedShift === 'jour' ? 'Jour' : 'Nuit'}
+          <h3 style={{ fontSize: '1rem', margin: 0, color: selectedShift === 'Jour' ? 'var(--warning-yellow)' : '#7986cb' }}>
+            Besoins — Garde de {selectedShift === 'Jour' ? 'Jour' : 'Nuit'}
           </h3>
         </div>
         <div className="card mb-6">
